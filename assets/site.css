@@ -1,0 +1,113 @@
+/* GurhanGames stüdyo sayfaları (ana sayfa, hakkında) — ortak stil */
+:root{--bg:#0b0d24;--bg2:#17164a;--fg:#f4f5ff;--muted:#aeb3d9;--accent:#fbbf24;--accent2:#f59e0b;--card:#ffffff0d;--line:#ffffff1f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+
+/* arka plan: yavaş süzülen renkli şekiller (tüm oyunlara uyan) */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(1000px 600px at 85% -10%,#4c1d95 0%,transparent 60%),radial-gradient(900px 600px at -10% 40%,#1e3a8a 0%,transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg) 70%)}
+.sky::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(180deg,#000,transparent 80%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%)}
+.shape{position:absolute;width:var(--s);height:var(--s);background:var(--c);opacity:.22;filter:blur(.3px);animation:drift var(--d) ease-in-out infinite alternate,rot calc(var(--d)*3) linear infinite;border-radius:var(--r)}
+@keyframes drift{from{translate:0 0}to{translate:var(--x) var(--y)}}
+@keyframes rot{to{rotate:1turn}}
+
+/* üst bar */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#0b0d248a;border-bottom:1px solid transparent;transition:border-color .3s,background .3s;padding-top:env(safe-area-inset-top,0px)}
+header.scrolled{border-color:var(--line);background:#0b0d24e0}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:15px;text-decoration:none;white-space:nowrap}
+.logo{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 210deg,#f43f5e,#f59e0b,#22d3ee,#8b5cf6,#f43f5e);position:relative;display:inline-block;animation:rot 10s linear infinite}
+.logo::after{content:"";position:absolute;inset:6px;border-radius:5px;background:var(--bg)}
+.brand b span{color:var(--accent)}
+nav{display:flex;align-items:center;gap:4px}
+nav a.l{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:6px 10px;border-radius:10px;transition:color .2s,background .2s}
+nav a.l:hover,nav a.l[aria-current=page]{color:var(--fg);background:var(--card)}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:6px}
+.lang button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;color:var(--muted);transition:background .25s,color .25s}
+.lang button[aria-pressed=true]{background:var(--accent);color:#1f1300}
+@media (max-width:520px){nav a.l.hide-sm{display:none}}
+
+/* başlıklar */
+.kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(40px,7.5vw,84px);line-height:1;margin:16px 0 14px;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+h1 .grad{background:linear-gradient(100deg,#fff 0%,#fde68a 35%,#f472b6 60%,#a78bfa 80%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s ease-in-out infinite}
+@keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+h2{font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:8px 0 14px;font-weight:800;text-wrap:balance}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:56ch;margin:0}
+section{padding-block:60px}
+.hero{padding-block:70px 40px;text-align:center}
+.hero .lead{margin-inline:auto}
+
+/* düğmeler */
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;border-radius:16px;padding:12px 20px;transition:transform .15s,box-shadow .15s,filter .2s,background .2s}
+.btn.primary{background:linear-gradient(180deg,#fcd34d,var(--accent2));color:#1f1300;box-shadow:0 6px 0 #b45309,0 16px 36px #f59e0b44}
+.btn.primary:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.btn.primary:active{transform:translateY(4px);box-shadow:0 2px 0 #b45309}
+.btn.ghost{color:var(--fg);border:1px solid var(--line);background:var(--card)}
+.btn.ghost:hover{background:#ffffff1a}
+
+/* oyun kartları */
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin-top:34px}
+.game{position:relative;display:block;text-decoration:none;border-radius:26px;overflow:hidden;background:#151838;border:1px solid var(--line);box-shadow:0 20px 50px #0008;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s;transform-style:preserve-3d}
+.game:hover{transform:translateY(-8px) rotateX(3deg);box-shadow:0 34px 70px #000a,0 0 0 1px #fbbf2466;border-color:#fbbf2466}
+.game .cover{aspect-ratio:1024/500;overflow:hidden;position:relative}
+.game .cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.game:hover .cover img{transform:scale(1.07)}
+.game .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-100%);transition:transform .9s}
+.game:hover .cover::after{transform:translateX(100%)}
+.game .body{display:flex;gap:14px;align-items:center;padding:16px 18px 18px}
+.game .body>img{width:56px;height:56px;border-radius:15px;box-shadow:0 6px 16px #0008;flex:none}
+.game .body>div{min-width:0;flex:1}
+.game h3{margin:0;font-size:20px}
+.game p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.game .go{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1f1300;font-weight:900;transition:transform .3s}
+.game:hover .go{transform:translateX(4px)}
+.badge{position:absolute;top:14px;left:14px;z-index:2;background:#16a34a;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;box-shadow:0 4px 12px #0006}
+.game.soon{cursor:default}
+.game.soon:hover{transform:none;box-shadow:0 20px 50px #0008;border-color:var(--line)}
+.soon .cover{display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#f472b655,transparent 45%),radial-gradient(circle at 70% 60%,#22d3ee55,transparent 45%),radial-gradient(circle at 50% 100%,#f59e0b55,transparent 50%),#1b1d45}
+.soon .cover b{font-size:64px;filter:blur(1px);opacity:.85;animation:bob 3s ease-in-out infinite}
+.soon .badge{background:#7c3aed}
+.soon .go{background:#ffffff1f;color:var(--muted)}
+@keyframes bob{50%{translate:0 -8px}}
+
+/* değerler / hakkında */
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+@media (max-width:760px){.vals{grid-template-columns:1fr}}
+.val{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .3s,border-color .3s}
+.val:hover{transform:translateY(-5px);border-color:#fbbf2466}
+.val .ico{font-size:28px}
+.val h3{margin:8px 0 4px;font-size:18px}
+.val p{margin:0;color:var(--muted);font-size:14.5px}
+
+.founder{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center;background:linear-gradient(135deg,#ffffff12,#ffffff05);border:1px solid var(--line);border-radius:30px;padding:34px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.founder>*{min-width:0}
+@media (max-width:720px){.founder{grid-template-columns:1fr;text-align:center;padding:26px}}
+.avatar{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:54px;font-weight:900;color:#1f1300;background:conic-gradient(from 200deg,#fbbf24,#f472b6,#a78bfa,#22d3ee,#fbbf24);box-shadow:0 0 0 6px #0b0d24,0 0 0 8px #fbbf2466,0 20px 50px #000a;margin-inline:auto;animation:bob 6s ease-in-out infinite}
+.founder h2{margin-top:0}
+.founder p{color:var(--muted);margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media (max-width:720px){.chips{justify-content:center}}
+.chip{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+
+.timeline{position:relative;margin-top:30px;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),#a78bfa,transparent)}
+.tl{position:relative;margin-bottom:22px}
+.tl::before{content:"";position:absolute;left:-26px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px #fbbf2433}
+.tl b{display:block}
+.tl span{color:var(--muted);font-size:14.5px}
+
+.cta-box{text-align:center;background:radial-gradient(600px 300px at 50% 0,#fbbf2426,transparent 70%),var(--card);border:1px solid var(--line);border-radius:30px;padding:46px 22px}
+.cta-box .lead{margin:0 auto 22px}
+
+footer{border-top:1px solid var(--line);padding-block:26px calc(30px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px;margin-top:30px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between}
+footer a{color:var(--fg);text-decoration:none}
+footer a:hover{color:var(--accent)}
+
+/* kaydırınca belirme */
+.rv{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--dl,0s)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}

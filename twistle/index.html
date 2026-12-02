@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Twistle: Screw Puzzle — GurhanGames</title>
+<meta name="description" content="GurhanGames makes satisfying mobile puzzle games. Play Twistle: Screw Puzzle on Google Play.">
+<meta name="theme-color" content="#0d1030">
+<meta property="og:title" content="Twistle: Screw Puzzle — GurhanGames">
+<meta property="og:description" content="Unscrew colorful bolts, drop the plates and clear the board. 1000+ levels.">
+<meta property="og:image" content="https://gurhangames.com/twistle/feature-en.jpg">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap">
+<style>
+:root{
+  --bg:#0d1030;--bg2:#1d1b5e;--fg:#f4f5ff;--muted:#aeb3d9;--accent:#fbbf24;--accent2:#f59e0b;
+  --card:#ffffff0d;--line:#ffffff1f;--red:#dc2626;--blue:#2563eb;--green:#16a34a;--yellow:#fde047;--pink:#d946ef;--orange:#fb8c00;--cyan:#22d3ee;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+
+/* ---------- arka plan: yavaşça dönen ışık + yüzen vidalar ---------- */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(1200px 700px at 80% -10%,#3b2a9a 0%,transparent 60%),radial-gradient(900px 600px at -10% 30%,#1e3a8a 0%,transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg) 70%)}
+.sky::after{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 40%,#fbbf2410 50%,transparent 60% 100%);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.bolt{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 32% 30%,#ffffffb0 0 12%,transparent 13%),radial-gradient(circle at 50% 50%,var(--c) 0 62%,color-mix(in srgb,var(--c) 55%,#000) 63% 100%);box-shadow:0 10px 25px #0007,inset 0 -4px 0 #0004;opacity:.85;animation:float var(--d) ease-in-out infinite alternate,turn calc(var(--d)*2) linear infinite}
+.bolt::before,.bolt::after{content:"";position:absolute;left:50%;top:50%;width:46%;height:12%;background:#0007;border-radius:4px;transform:translate(-50%,-50%)}
+.bolt::after{transform:translate(-50%,-50%) rotate(90deg)}
+@keyframes float{from{translate:0 0}to{translate:var(--x) var(--y)}}
+@keyframes turn{to{rotate:1turn}}
+
+/* ---------- üst bar ---------- */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#0d10308a;border-bottom:1px solid transparent;transition:border-color .3s,background .3s;padding-top:env(safe-area-inset-top,0px)}
+header.scrolled{border-color:var(--line);background:#0d1030d9}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:15px;text-decoration:none}
+.brand i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 14%,transparent 15%),radial-gradient(circle,var(--accent) 0 60%,var(--accent2) 61%);position:relative;display:inline-block;animation:turn 6s linear infinite}
+.brand i::before{content:"";position:absolute;inset:44% 22%;background:#7c2d12;border-radius:3px}
+.brand span{color:var(--accent)}
+nav{display:flex;align-items:center;gap:6px}
+nav a.l{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:6px 10px;border-radius:10px;transition:color .2s,background .2s}
+nav a.l:hover{color:var(--fg);background:var(--card)}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:6px}
+.lang button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;color:var(--muted);transition:background .25s,color .25s}
+.lang button[aria-pressed=true]{background:var(--accent);color:#1f1300}
+@media (max-width:640px){nav a.l{display:none}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;min-height:calc(100svh - 64px);padding-block:40px 60px}
+.hero>*{min-width:0}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.pill b{background:#16a34a;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;letter-spacing:.04em}
+h1{font-size:clamp(46px,8.5vw,96px);line-height:.95;margin:18px 0 10px;font-weight:900;letter-spacing:-.02em}
+h1 .w{display:inline-block;background:linear-gradient(100deg,#fff 0%,#fde68a 40%,#fbbf24 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s ease-in-out infinite}
+@keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.sub{font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:44ch;margin:0 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;border-radius:18px;padding:12px 22px;transition:transform .15s,box-shadow .15s,filter .2s}
+.btn.play{background:linear-gradient(180deg,#fcd34d,var(--accent2));color:#1f1300;box-shadow:0 7px 0 #b45309,0 18px 40px #f59e0b55}
+.btn.play:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.btn.play:active{transform:translateY(5px);box-shadow:0 2px 0 #b45309}
+.btn.play svg{width:26px;height:26px}
+.btn.play small{display:block;font-size:11px;font-weight:600;opacity:.75;line-height:1}
+.btn.play span{line-height:1.15}
+.btn.ghost{color:var(--fg);border:1px solid var(--line);background:var(--card)}
+.btn.ghost:hover{background:#ffffff1a}
+.stats{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.stat b{display:block;font-size:28px;font-weight:900;color:#fff;line-height:1}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* telefon + kayan ekranlar */
+.phone-wrap{position:relative;display:grid;place-items:center;perspective:1200px}
+.phone{position:relative;width:min(300px,72vw);aspect-ratio:9/16;border-radius:42px;padding:12px;background:linear-gradient(145deg,#2b2f5e,#101330);box-shadow:0 40px 80px #000a,0 0 0 2px #ffffff14 inset,0 0 80px #6d5dfc33;transform:rotateY(-14deg) rotateX(6deg);transition:transform .6s cubic-bezier(.2,.8,.2,1);animation:bob 6s ease-in-out infinite}
+.phone:hover{transform:rotateY(0) rotateX(0)}
+@keyframes bob{50%{translate:0 -12px}}
+.screen{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#000}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 1.6s ease}
+.screen img.on{opacity:1;transform:scale(1)}
+.notch{position:absolute;top:18px;left:50%;translate:-50% 0;width:34%;height:20px;background:#0b0d22;border-radius:20px;z-index:2}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:22px}
+.dots button{all:unset;cursor:pointer;width:8px;height:8px;border-radius:99px;background:#ffffff40;transition:width .35s,background .35s}
+.dots button.on{width:26px;background:var(--accent)}
+.glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fbbf2440,transparent 65%);filter:blur(10px);z-index:-1;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{50%{scale:1.15;opacity:.7}}
+@media (max-width:860px){.hero{grid-template-columns:1fr;text-align:center;min-height:auto;padding-top:28px}.sub{margin-inline:auto}.ctas,.stats{justify-content:center}.phone{transform:none}}
+
+/* ---------- bölümler ---------- */
+section{padding-block:70px}
+.kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+h2{font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:8px 0 14px;font-weight:800;text-wrap:balance}
+.lead{color:var(--muted);max-width:58ch;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+@media (max-width:860px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.card{position:relative;background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:22px;padding:22px;overflow:hidden;transition:transform .3s,border-color .3s,background .3s}
+.card:hover{transform:translateY(-6px);border-color:#fbbf2466;background:#ffffff14}
+.card::after{content:"";position:absolute;inset:auto -40% -60% auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,var(--c,#fbbf24) 0,transparent 70%);opacity:.18;transition:opacity .3s}
+.card:hover::after{opacity:.35}
+.ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:color-mix(in srgb,var(--c,#fbbf24) 22%,transparent);margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* nasıl oynanır: adımlar */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;counter-reset:s}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.step{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:linear-gradient(180deg,#ffffff12,#ffffff05);border:1px solid var(--line);border-radius:22px;padding:24px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-16px;left:20px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--accent);color:#1f1300;box-shadow:0 4px 0 #b45309}
+.step h3{margin:6px 0 6px;font-size:18px}
+.step p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* galeri: yatay kayan şerit */
+.strip{display:flex;gap:18px;width:max-content;padding-block:34px 30px}
+.strip img{width:200px;aspect-ratio:9/16;object-fit:cover;border-radius:24px;border:3px solid #ffffff1a;box-shadow:0 18px 40px #0008;transition:transform .3s;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.strip-mask{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;touch-action:pan-x pan-y;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.strip-mask::-webkit-scrollbar{display:none}
+.strip-mask.drag{cursor:grabbing}
+@media (max-width:560px){.strip img{width:150px}}
+
+/* son çağrı */
+.final{text-align:center;background:radial-gradient(600px 300px at 50% 0,#fbbf2426,transparent 70%),var(--card);border:1px solid var(--line);border-radius:32px;padding:56px 22px;margin-bottom:30px}
+.final img{width:96px;height:96px;border-radius:26px;box-shadow:0 14px 34px #0009;animation:bob 5s ease-in-out infinite}
+.final .ctas{justify-content:center;margin-top:22px}
+
+footer{border-top:1px solid var(--line);padding-block:26px calc(30px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between}
+footer a{color:var(--fg);text-decoration:none}
+footer a:hover{color:var(--accent)}
+
+/* kaydırınca belirme */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--dl,0s)}
+.rv.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true" id="sky"></div>
+
+<header id="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><i></i><b style="font-weight:800">Gurhan<span>Games</span></b></a>
+    <nav>
+      <a class="l" href="/" data-en="All games" data-tr="Tüm oyunlar">All games</a>
+      <a class="l" href="#features" data-en="Features" data-tr="Özellikler">Features</a>
+      <a class="l" href="#how" data-en="How to play" data-tr="Nasıl oynanır">How to play</a>
+      <a class="l" href="/about/" data-en="About" data-tr="Hakkında">About</a>
+      <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="tr" aria-pressed="false">TR</button></div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <div class="pill rv"><b data-en="NEW" data-tr="YENİ">NEW</b><span data-en="Frozen & locked bolts are here" data-tr="Buzlu ve kilitli vidalar geldi">Frozen & locked bolts are here</span></div>
+      <h1 class="rv" style="--dl:.08s"><span class="w">Twistle</span></h1>
+      <p class="sub rv" style="--dl:.16s" data-en="Unscrew colorful bolts, drop the plates and clear the board. A calm, satisfying puzzle that gets cleverer as you go." data-tr="Renkli vidaları sök, plakaları düşür ve tahtayı temizle. İlerledikçe zekâ isteyen, sakin ve tatmin edici bir bulmaca.">Unscrew colorful bolts, drop the plates and clear the board. A calm, satisfying puzzle that gets cleverer as you go.</p>
+      <div class="ctas rv" style="--dl:.24s">
+        <a class="btn play" href="https://play.google.com/store/apps/details?id=com.gurhangames.boltrush" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1f1300" d="M4 2.8v18.4c0 .6.6.9 1.1.6l15.4-9.2c.5-.3.5-.9 0-1.2L5.1 2.2C4.6 1.9 4 2.2 4 2.8z"/></svg>
+          <span><small data-en="GET IT ON" data-tr="HEMEN İNDİR">GET IT ON</small>Google Play</span>
+        </a>
+        <a class="btn ghost" href="#how" data-en="How to play ↓" data-tr="Nasıl oynanır ↓">How to play ↓</a>
+      </div>
+      <div class="stats rv" style="--dl:.32s">
+        <div class="stat"><b data-count="1000">0</b><span data-en="levels" data-tr="bölüm">levels</span></div>
+        <div class="stat"><b data-count="4">0</b><span data-en="themes" data-tr="tema">themes</span></div>
+        <div class="stat"><b data-count="100" data-suffix="%">0</b><span data-en="solvable, free" data-tr="ücretsiz çözülebilir">solvable, free</span></div>
+      </div>
+    </div>
+    <div class="phone-wrap rv" style="--dl:.2s">
+      <div class="glow"></div>
+      <div>
+        <div class="phone"><div class="screen" id="screen"><div class="notch"></div></div></div>
+        <div class="dots" id="dots" aria-label="Screenshots"></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="kicker rv" data-en="Why players love it" data-tr="Oyuncular neden seviyor">Why players love it</div>
+      <h2 class="rv" style="--dl:.06s" data-en="Simple to learn, hard to put down" data-tr="Öğrenmesi kolay, bırakması zor">Simple to learn, hard to put down</h2>
+      <p class="lead rv" style="--dl:.12s" data-en="Short levels for a quick break, with surprises that keep every board fresh." data-tr="Kısa molalar için kısa bölümler, her tahtayı taze tutan sürprizlerle.">Short levels for a quick break, with surprises that keep every board fresh.</p>
+      <div class="grid">
+        <div class="card rv" style="--c:#22d3ee"><div class="ico">🧊</div><h3 data-en="Frozen bolts" data-tr="Buzlu vidalar">Frozen bolts</h3><p data-en="Tap once to crack the ice, then unscrew. Plan your moves!" data-tr="Bir dokunuşla buzu kır, sonra sök. Hamlelerini planla!">Tap once to crack the ice, then unscrew. Plan your moves!</p></div>
+        <div class="card rv" style="--c:#fbbf24;--dl:.08s"><div class="ico">🔐</div><h3 data-en="Locks & keys" data-tr="Kilit ve anahtar">Locks & keys</h3><p data-en="Free the bolt with the key and watch it fly to open the lock." data-tr="Anahtarlı vidayı sök, anahtar uçup kilidi açsın.">Free the bolt with the key and watch it fly to open the lock.</p></div>
+        <div class="card rv" style="--c:#a855f7;--dl:.16s"><div class="ico">❓</div><h3 data-en="Hidden colors" data-tr="Gizli renkler">Hidden colors</h3><p data-en="Covered bolts reveal their color only when you uncover them." data-tr="Üstü kapalı vidaların rengi, üstünü açınca ortaya çıkar.">Covered bolts reveal their color only when you uncover them.</p></div>
+        <div class="card rv" style="--c:#dc2626"><div class="ico">🔨</div><h3 data-en="Handy boosters" data-tr="Yardımcı güçler">Handy boosters</h3><p data-en="Hammer, Hint, Undo, +1 Slot and Skip when a board gets tough." data-tr="Zorlanınca Çekiç, İpucu, Geri Al, +1 Yuva ve Atla.">Hammer, Hint, Undo, +1 Slot and Skip when a board gets tough.</p></div>
+        <div class="card rv" style="--c:#16a34a;--dl:.08s"><div class="ico">🎁</div><h3 data-en="Daily rewards" data-tr="Günlük ödüller">Daily rewards</h3><p data-en="Stars, treasure chests and rewards that grow every day you play." data-tr="Yıldızlar, sandıklar ve her gün büyüyen ödüller.">Stars, treasure chests and rewards that grow every day you play.</p></div>
+        <div class="card rv" style="--c:#2563eb;--dl:.16s"><div class="ico">✈️</div><h3 data-en="Plays offline" data-tr="İnternetsiz oyna">Plays offline</h3><p data-en="No Wi-Fi needed. Quiet ads you can switch off with Remove Ads." data-tr="İnternet gerekmez. Sessiz reklamlar, istersen tamamen kaldır.">No Wi-Fi needed. Quiet ads you can switch off with Remove Ads.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="kicker rv" data-en="How to play" data-tr="Nasıl oynanır">How to play</div>
+      <h2 class="rv" style="--dl:.06s" data-en="Three steps to a satisfying clear" data-tr="Tatmin edici bir zafere üç adım">Three steps to a satisfying clear</h2>
+      <div class="steps">
+        <div class="step rv"><h3 data-en="Tap a bolt" data-tr="Vidaya dokun">Tap a bolt</h3><p data-en="Pick a bolt that matches one of the boxes and it flies right in." data-tr="Kutulardan birinin rengindeki vidaya dokun, doğrudan kutuya uçsun.">Pick a bolt that matches one of the boxes and it flies right in.</p></div>
+        <div class="step rv" style="--dl:.1s"><h3 data-en="Mind the tray" data-tr="Tepsiye dikkat">Mind the tray</h3><p data-en="No match? The bolt waits in the tray. A full tray means you're stuck." data-tr="Uyan kutu yoksa vida tepsiye gider. Tepsi dolarsa takılırsın.">No match? The bolt waits in the tray. A full tray means you're stuck.</p></div>
+        <div class="step rv" style="--dl:.2s"><h3 data-en="Drop every plate" data-tr="Tüm plakaları düşür">Drop every plate</h3><p data-en="Free a plate from all its bolts and watch it fall. Clear them all to win." data-tr="Bir plakanın tüm vidalarını sök, aşağı düşsün. Hepsini düşür, kazan.">Free a plate from all its bolts and watch it fall. Clear them all to win.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Screenshots" style="padding-block:0 40px">
+    <div class="strip-mask"><div class="strip" id="strip"></div></div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="final rv">
+        <img src="icon.png" alt="Twistle icon" width="96" height="96">
+        <h2 data-en="Ready to start unscrewing?" data-tr="Vidaları sökmeye hazır mısın?">Ready to start unscrewing?</h2>
+        <p class="lead" style="margin-inline:auto" data-en="Free to play on Android." data-tr="Android'de ücretsiz.">Free to play on Android.</p>
+        <div class="ctas">
+          <a class="btn play" href="https://play.google.com/store/apps/details?id=com.gurhangames.boltrush" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1f1300" d="M4 2.8v18.4c0 .6.6.9 1.1.6l15.4-9.2c.5-.3.5-.9 0-1.2L5.1 2.2C4.6 1.9 4 2.2 4 2.8z"/></svg>
+            <span><small data-en="GET IT ON" data-tr="HEMEN İNDİR">GET IT ON</small>Google Play</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 <a href="/">GurhanGames</a> · <a href="/about/" data-en="About" data-tr="Hakkında">About</a></span>
+    <span style="display:flex;gap:22px;flex-wrap:wrap">
+      <a href="privacy.html" data-en="Twistle privacy policy" data-tr="Twistle gizlilik politikası">Twistle privacy policy</a>
+      <span data-en="Contact: developer email on our Google Play page" data-tr="İletişim: Google Play sayfamızdaki geliştirici e-postası">Contact: developer email on our Google Play page</span>
+    </span>
+  </div>
+</footer>
+
+<script>
+const SHOTS = ['1-gameplay', '2-superhard', '3-hidden', '4-win', '5-map'];
+let lang = 'en', cur = 0, timer = null;
+
+// yüzen vidalar
+(function () {
+  const sky = document.getElementById('sky');
+  const cols = ['#dc2626', '#2563eb', '#16a34a', '#fde047', '#d946ef', '#fb8c00', '#22d3ee', '#fbcfe8'];
+  const n = innerWidth < 600 ? 9 : 16;
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('i');
+    b.className = 'bolt';
+    const s = 18 + Math.random() * 34;
+    b.style.cssText = `--s:${s}px;--c:${cols[i % cols.length]};left:${Math.random() * 100}%;top:${Math.random() * 100}%;--x:${(Math.random() - .5) * 120}px;--y:${(Math.random() - .5) * 160}px;--d:${7 + Math.random() * 8}s;animation-delay:-${Math.random() * 10}s;opacity:${.25 + Math.random() * .35}`;
+    sky.appendChild(b);
+  }
+})();
+
+// telefondaki ekranlar
+function buildShots() {
+  const screen = document.getElementById('screen'), dots = document.getElementById('dots'), strip = document.getElementById('strip');
+  screen.querySelectorAll('img').forEach((i) => i.remove());
+  dots.innerHTML = ''; strip.innerHTML = '';
+  SHOTS.forEach((s, i) => {
+    const img = new Image();
+    img.src = `shots/${lang}-${s}.jpg`; img.alt = 'Twistle screenshot ' + (i + 1);
+    if (i === cur) img.className = 'on';
+    screen.appendChild(img);
+    const d = document.createElement('button');
+    d.setAttribute('aria-label', 'Screenshot ' + (i + 1));
+    if (i === cur) d.className = 'on';
+    d.onclick = () => { show(i); restart(); };
+    dots.appendChild(d);
+  });
+  // şerit: iki kez (kesintisiz kayma için)
+  for (let k = 0; k < 2; k++) SHOTS.forEach((s) => {
+    const img = new Image(); img.src = `shots/${lang}-${s}.jpg`; img.alt = ''; img.loading = 'lazy'; strip.appendChild(img);
+  });
+}
+function show(i) {
+  cur = i;
+  document.querySelectorAll('#screen img').forEach((im, k) => im.classList.toggle('on', k === i));
+  document.querySelectorAll('#dots button').forEach((d, k) => d.classList.toggle('on', k === i));
+}
+function restart() { clearInterval(timer); timer = setInterval(() => show((cur + 1) % SHOTS.length), 3000); }
+
+// dil
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-' + l + ']').forEach((e) => (e.textContent = e.getAttribute('data-' + l)));
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === l));
+  try { localStorage.setItem('gg-lang', l); } catch (e) {}
+  buildShots();
+}
+document.querySelectorAll('.lang button').forEach((b) => (b.onclick = () => setLang(b.dataset.l)));
+let saved = null; try { saved = localStorage.getItem('gg-lang'); } catch (e) {}
+setLang(saved || ((navigator.language || '').startsWith('tr') ? 'tr' : 'en'));
+restart();
+
+// kaydırınca belirme + sayaçlar
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  e.target.querySelectorAll('[data-count]').forEach(countUp);
+  io.unobserve(e.target);
+}), { threshold: .15 });
+document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+function countUp(el) {
+  const to = +el.dataset.count, suf = el.dataset.suffix || (to >= 1000 ? '+' : ''), t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US') + (k === 1 ? suf : ''); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+// ekran görüntüsü şeridi: kendi akar; parmakla/fareyle kaydırılır, bırakınca yavaşça akmaya devam eder
+(function () {
+  const box = document.querySelector('.strip-mask');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let held = false, resumeAt = 0, last = performance.now(), pos = 0;
+  const half = () => box.scrollWidth / 2;
+  const hold = () => { held = true; };
+  const release = () => { held = false; resumeAt = performance.now() + 1500; };
+  box.addEventListener('touchstart', hold, { passive: true });
+  box.addEventListener('touchend', release, { passive: true });
+  box.addEventListener('touchcancel', release, { passive: true });
+  box.addEventListener('wheel', () => { resumeAt = performance.now() + 1500; }, { passive: true });
+  // fareyle sürükleme (masaüstü)
+  let dragX = null, startLeft = 0;
+  box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; dragX = e.clientX; startLeft = box.scrollLeft; box.classList.add('drag'); hold(); box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', (e) => { if (dragX === null) return; box.scrollLeft = startLeft - (e.clientX - dragX); });
+  const endDrag = () => { if (dragX === null) return; dragX = null; box.classList.remove('drag'); release(); };
+  box.addEventListener('pointerup', endDrag);
+  box.addEventListener('pointercancel', endDrag);
+  box.addEventListener('mouseenter', () => { resumeAt = Infinity; });
+  box.addEventListener('mouseleave', () => { if (dragX === null) resumeAt = performance.now() + 400; });
+  function tick(t) {
+    const dt = Math.min(50, t - last); last = t;
+    const h = half();
+    if (h > 0) {
+      // sonsuz döngü: yarıyı geçince başa sar (görüntü aynı olduğu için fark edilmez)
+      if (box.scrollLeft >= h) box.scrollLeft -= h;
+      else if (box.scrollLeft <= 0 && !held) box.scrollLeft += h;
+      if (!reduce && !held && t > resumeAt) {
+        pos = (Math.abs(pos - box.scrollLeft) > 2 ? box.scrollLeft : pos) + dt * 0.045;
+        box.scrollLeft = pos;
+      } else pos = box.scrollLeft;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+// üst bar gölgesi
+const hdr = document.getElementById('top');
+addEventListener('scroll', () => hdr.classList.toggle('scrolled', scrollY > 10), { passive: true });
+</script>
+</body>
+</html>
