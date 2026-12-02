@@ -114,12 +114,12 @@ h2{font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:8px 0 14px;font-weigh
 .step p{margin:0;color:var(--muted);font-size:14.5px}
 
 /* galeri: yatay kayan şerit */
-.strip{margin-top:34px;display:flex;gap:18px;width:max-content;animation:marquee 40s linear infinite}
-.strip:hover{animation-play-state:paused}
-.strip img{width:200px;aspect-ratio:9/16;object-fit:cover;border-radius:24px;border:3px solid #ffffff1a;box-shadow:0 18px 40px #0008;transition:transform .3s}
-.strip img:hover{transform:scale(1.05) rotate(-1deg)}
-@keyframes marquee{to{transform:translateX(-50%)}}
-.strip-mask{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.strip{display:flex;gap:18px;width:max-content;padding-block:34px 30px}
+.strip img{width:200px;aspect-ratio:9/16;object-fit:cover;border-radius:24px;border:3px solid #ffffff1a;box-shadow:0 18px 40px #0008;transition:transform .3s;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.strip-mask{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;touch-action:pan-x pan-y;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.strip-mask::-webkit-scrollbar{display:none}
+.strip-mask.drag{cursor:grabbing}
+@media (max-width:560px){.strip img{width:150px}}
 
 /* son çağrı */
 .final{text-align:center;background:radial-gradient(600px 300px at 50% 0,#fbbf2426,transparent 70%),var(--card);border:1px solid var(--line);border-radius:32px;padding:56px 22px;margin-bottom:30px}
@@ -212,7 +212,7 @@ footer a:hover{color:var(--accent)}
     </div>
   </section>
 
-  <section aria-label="Screenshots" style="padding-top:20px">
+  <section aria-label="Screenshots" style="padding-block:0 40px">
     <div class="strip-mask"><div class="strip" id="strip"></div></div>
   </section>
 
@@ -278,7 +278,7 @@ function buildShots() {
     dots.appendChild(d);
   });
   // şerit: iki kez (kesintisiz kayma için)
-  for (let k = 0; k < 2; k++) SHOTS.concat(SHOTS.slice(0, 1)).forEach((s) => {
+  for (let k = 0; k < 2; k++) SHOTS.forEach((s) => {
     const img = new Image(); img.src = `twistle/shots/${lang}-${s}.jpg`; img.alt = ''; img.loading = 'lazy'; strip.appendChild(img);
   });
 }
@@ -316,6 +316,44 @@ function countUp(el) {
   const step = (t) => { const k = Math.min(1, (t - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US') + (k === 1 ? suf : ''); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+
+// ekran görüntüsü şeridi: kendi akar; parmakla/fareyle kaydırılır, bırakınca yavaşça akmaya devam eder
+(function () {
+  const box = document.querySelector('.strip-mask');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let held = false, resumeAt = 0, last = performance.now(), pos = 0;
+  const half = () => box.scrollWidth / 2;
+  const hold = () => { held = true; };
+  const release = () => { held = false; resumeAt = performance.now() + 1500; };
+  box.addEventListener('touchstart', hold, { passive: true });
+  box.addEventListener('touchend', release, { passive: true });
+  box.addEventListener('touchcancel', release, { passive: true });
+  box.addEventListener('wheel', () => { resumeAt = performance.now() + 1500; }, { passive: true });
+  // fareyle sürükleme (masaüstü)
+  let dragX = null, startLeft = 0;
+  box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; dragX = e.clientX; startLeft = box.scrollLeft; box.classList.add('drag'); hold(); box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', (e) => { if (dragX === null) return; box.scrollLeft = startLeft - (e.clientX - dragX); });
+  const endDrag = () => { if (dragX === null) return; dragX = null; box.classList.remove('drag'); release(); };
+  box.addEventListener('pointerup', endDrag);
+  box.addEventListener('pointercancel', endDrag);
+  box.addEventListener('mouseenter', () => { resumeAt = Infinity; });
+  box.addEventListener('mouseleave', () => { if (dragX === null) resumeAt = performance.now() + 400; });
+  function tick(t) {
+    const dt = Math.min(50, t - last); last = t;
+    const h = half();
+    if (h > 0) {
+      // sonsuz döngü: yarıyı geçince başa sar (görüntü aynı olduğu için fark edilmez)
+      if (box.scrollLeft >= h) box.scrollLeft -= h;
+      else if (box.scrollLeft <= 0 && !held) box.scrollLeft += h;
+      if (!reduce && !held && t > resumeAt) {
+        pos = (Math.abs(pos - box.scrollLeft) > 2 ? box.scrollLeft : pos) + dt * 0.045;
+        box.scrollLeft = pos;
+      } else pos = box.scrollLeft;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
 
 // üst bar gölgesi
 const hdr = document.getElementById('top');
