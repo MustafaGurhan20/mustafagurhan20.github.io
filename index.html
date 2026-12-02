@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GurhanGames</title>
+<meta name="description" content="GurhanGames makes satisfying mobile puzzle games. Play Twistle: Screw Puzzle on Google Play.">
+<link rel="icon" href="twistle/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#0f1230;--bg2:#1b1f4b;--fg:#f3f4ff;--muted:#aab0d6;--accent:#fbbf24;--card:#22275a;--line:#323a7a}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 60%);color:var(--fg);font:16px/1.6 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;padding-block:22px}
+.brand{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:15px}
+.brand span{color:var(--accent)}
+.lang{display:flex;gap:6px}
+.lang button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:600 13px Poppins,sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center;padding-block:28px 48px}
+.hero>*{min-width:0}
+.app{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.app img{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 30px #0008}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.05;margin:0;text-wrap:balance}
+.tag{color:var(--accent);font-weight:700;margin:4px 0 0}
+p.lead{color:var(--muted);font-size:17px;max-width:46ch}
+ul.points{padding:0;margin:20px 0 26px;list-style:none;display:grid;gap:8px}
+ul.points li{padding-left:28px;position:relative}
+ul.points li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b);box-shadow:0 0 0 3px #f59e0b33}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#1f1300;text-decoration:none;font-weight:800;padding:14px 24px;border-radius:16px;box-shadow:0 6px 0 #b45309}
+.cta:active{transform:translateY(3px);box-shadow:0 3px 0 #b45309}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.shots img{width:100%;border-radius:18px;box-shadow:0 12px 30px #0009;border:3px solid #ffffff14}
+.shots img:nth-child(2){transform:translateY(-18px)}
+section.legal{border-top:1px solid var(--line);padding-block:26px 40px;display:flex;flex-wrap:wrap;gap:12px 28px;color:var(--muted);font-size:14px}
+section.legal a{color:var(--fg)}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.shots{order:-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Gurhan<span>Games</span></div>
+    <div class="lang"><button data-l="en" aria-pressed="true">EN</button><button data-l="tr" aria-pressed="false">TR</button></div>
+  </header>
+
+  <main class="hero">
+    <div>
+      <div class="app">
+        <img src="twistle/icon.png" alt="Twistle app icon" width="84" height="84">
+        <div><h1>Twistle</h1><p class="tag" data-en="Screw Puzzle" data-tr="Vida Bulmacası">Screw Puzzle</p></div>
+      </div>
+      <p class="lead" data-en="Unscrew colorful bolts, drop the plates and clear the board. A calm, satisfying puzzle that gets cleverer as you go."
+         data-tr="Renkli vidaları sök, plakaları düşür ve tahtayı temizle. İlerledikçe zekâ isteyen, sakin ve tatmin edici bir bulmaca.">Unscrew colorful bolts, drop the plates and clear the board. A calm, satisfying puzzle that gets cleverer as you go.</p>
+      <ul class="points">
+        <li data-en="1000+ levels — every one tested to be solvable, no purchase needed" data-tr="1000'den fazla bölüm — her biri para ödemeden çözülebilir">1000+ levels — every one tested to be solvable, no purchase needed</li>
+        <li data-en="Frozen bolts, locked bolts and hidden colors" data-tr="Buzlu vidalar, kilitli vidalar ve gizli renkler">Frozen bolts, locked bolts and hidden colors</li>
+        <li data-en="Hammer, Hint, Undo and more helpful boosters" data-tr="Çekiç, İpucu, Geri Al ve diğer yardımcı güçler">Hammer, Hint, Undo and more helpful boosters</li>
+        <li data-en="Plays offline, short levels for quick breaks" data-tr="İnternetsiz oynanır, kısa molalar için kısa bölümler">Plays offline, short levels for quick breaks</li>
+      </ul>
+      <a class="cta" href="https://play.google.com/store/apps/details?id=com.gurhangames.boltrush" target="_blank" rel="noopener" data-en="Get it on Google Play" data-tr="Google Play'den indir">Get it on Google Play</a>
+    </div>
+    <div class="shots">
+      <img src="twistle/1-gameplay.jpg" alt="Twistle gameplay" loading="lazy">
+      <img src="twistle/3-hidden.jpg" alt="Hidden bolts level" loading="lazy">
+      <img src="twistle/4-win.jpg" alt="Level complete screen" loading="lazy">
+    </div>
+  </main>
+
+  <section class="legal">
+    <span>© 2026 GurhanGames</span>
+    <a href="twistle/privacy.html" data-en="Twistle privacy policy" data-tr="Twistle gizlilik politikası">Twistle privacy policy</a>
+    <span data-en="Contact: via the developer email on our Google Play page" data-tr="İletişim: Google Play sayfamızdaki geliştirici e-postası">Contact: via the developer email on our Google Play page</span>
+  </section>
+</div>
+<script>
+function setLang(l){document.documentElement.lang=l;document.querySelectorAll('[data-'+l+']').forEach(e=>e.textContent=e.getAttribute('data-'+l));document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));try{localStorage.setItem('gg-lang',l)}catch(e){}}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+let l=null;try{l=localStorage.getItem('gg-lang')}catch(e){}
+setLang(l||((navigator.language||'').startsWith('tr')?'tr':'en'));
+</script>
+</body>
+</html>
